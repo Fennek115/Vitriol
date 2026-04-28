@@ -1,6 +1,10 @@
-# Bash LotL Toolkit
+# VITRIOL
 
-A modular red team toolkit that operates exclusively with **native Linux/Bash mechanisms** — no nmap, no netcat, no external dependencies. Designed for restricted environments where standard tooling is unavailable or monitored.
+> *Visita Interiora Terrae Rectificando Invenies Occultum Lapidem*
+> "Visit the interior of the earth, and by rectifying, you will find the hidden stone."
+> — Tabula Smaragdina, Hermes Trismegistus
+
+The alchemists sought transformation through what already existed in nature. This toolkit applies the same principle to offensive security: **Living off the Land** — using only what the system already provides to move, persist, enumerate, and exfiltrate. No external binaries. No dropped tools. No noise.
 
 Every script maps to a [MITRE ATT&CK](https://attack.mitre.org/) technique and follows a consistent interface.
 
@@ -10,9 +14,9 @@ Every script maps to a [MITRE ATT&CK](https://attack.mitre.org/) technique and f
 
 ## Philosophy
 
-Living off the Land (LotL) means using what's already there. On any Linux system you'll find Bash, `/dev/tcp`, `curl`, `sed`, `grep`, `find`, `awk` and `nslookup`. That's enough to run a full engagement — from initial recon to exfiltration — without dropping a single binary.
+On any Linux system you'll find Bash, `/dev/tcp`, `curl`, `sed`, `grep`, `find`, `awk` and `nslookup`. That's enough to run a full engagement — from initial recon to exfiltration — without dropping a single binary.
 
-This toolkit is the executable counterpart to references like [GTFOBins](https://gtfobins.github.io/) and [LOLBAS](https://lolbas-project.github.io/): not just a catalogue of techniques, but parameterized, reusable scripts ready to run.
+VITRIOL is the executable counterpart to references like [GTFOBins](https://gtfobins.github.io/) and [LOLBAS](https://lolbas-project.github.io/): not just a catalogue of techniques, but parameterized, reusable scripts ready to run.
 
 ---
 
@@ -32,7 +36,7 @@ This toolkit is the executable counterpart to references like [GTFOBins](https:/
 | [`web/`](toolkit/web/README.md) | HTTP enumeration, crawling, fuzzing, and brute force | Reconnaissance, Credential Access |
 | [`postex/`](toolkit/postex/README.md) | Local privilege escalation paths and credential hunting | Privilege Escalation, Credential Access |
 | [`lateral/`](toolkit/lateral/README.md) | Lateral movement and file transfer via native channels | Lateral Movement |
-| [`persist/`](toolkit/persist/README.md) | Persistence via cron, shell configs, and systemd user units | Persistence |
+| [`persist/`](toolkit/persist/README.md) | Persistence via cron and shell configuration | Persistence |
 | [`exfil/`](toolkit/exfil/README.md) | Data exfiltration over DNS, TCP, and HTTP | Exfiltration |
 
 ---
@@ -40,8 +44,8 @@ This toolkit is the executable counterpart to references like [GTFOBins](https:/
 ## Quick Start
 
 ```bash
-git clone https://github.com/<your-handle>/bash-lotl-toolkit
-cd bash-lotl-toolkit
+git clone https://github.com/<your-handle>/vitriol
+cd vitriol
 
 # Network scan — discover live hosts and open ports using /dev/tcp/
 bash toolkit/recon/tcp_scan.sh 192.168.56
@@ -61,7 +65,7 @@ All scripts in this toolkit follow the same conventions:
 - Accept `-h` for help
 - Write errors and usage to stderr
 - Exit `0` on success, `1` on usage error, `2` on runtime error
-- Use color output: green `[+]` for hits, yellow `[*]` for info, red `[-]` for errors
+- Color output: green `[+]` for hits, yellow `[*]` for info, red `[-]` for errors
 
 ---
 
@@ -70,9 +74,6 @@ All scripts in this toolkit follow the same conventions:
 | Script | Technique ID | Technique Name |
 |--------|-------------|----------------|
 | `recon/tcp_scan.sh` | T1046 | Network Service Discovery |
-| `recon/banner_grab.sh` | T1046 | Network Service Discovery |
-| `recon/arp_map.sh` | T1018 | Remote System Discovery |
-| `recon/dns_enum.sh` | T1018 | Remote System Discovery |
 | `web/fuzzer.sh` | T1595.003 | Active Scanning: Wordlist Scanning |
 | `web/crawler.sh` | T1595.003 | Active Scanning: Wordlist Scanning |
 | `web/cewl_gen.sh` | T1589 | Gather Victim Identity Information |
