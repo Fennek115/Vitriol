@@ -44,7 +44,7 @@ VITRIOL is the executable counterpart to references like [GTFOBins](https://gtfo
 ## Quick Start
 
 ```bash
-git clone https://github.com/<your-handle>/vitriol
+git clone https://github.com/Fennek115/Vitriol.git
 cd vitriol
 
 # Network scan — discover live hosts and open ports using /dev/tcp/
