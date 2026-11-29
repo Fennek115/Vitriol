@@ -71,7 +71,7 @@ switch ($Mode) {
         Write-Host "[*] Writing Run key: $runKey\$KeyName" -ForegroundColor Cyan
         Write-Host "    Value: $Command" -ForegroundColor White
 
-        $result = & reg add $runKey /v $KeyName /t REG_SZ /d $Command /f 2>&1
+        $result = & reg add $runKey /v $KeyName /t REG_SZ /d "$Command" /f 2>&1
         if ($LASTEXITCODE -eq 0) {
             Write-Host "[+] Run key added: $KeyName" -ForegroundColor Green
             Write-Host "    Fires at next logon$(if ($Hive -eq 'HKLM') { ' for all users' } else { ' for current user' })" -ForegroundColor Green

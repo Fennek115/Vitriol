@@ -99,6 +99,7 @@ function Get-ShadowCopies {
 
     foreach ($line in $vssOut) {
         $line = $line.Trim()
+        # vssadmin format: "Shadow Copy Volume Name: \\?\GLOBALROOT\..."
         if ($line -match 'Shadow Copy Volume Name:\s*(.+)') {
             $current["Path"] = $Matches[1].Trim()
         } elseif ($line -match 'Creation Time:\s*(.+)') {
@@ -106,6 +107,15 @@ function Get-ShadowCopies {
         } elseif ($line -match 'Originating Volume:\s*(.+)') {
             $current["Volume"] = $Matches[1].Trim()
         } elseif ($line -match 'Shadow Copy ID:\s*(.+)') {
+            $current["ID"] = $Matches[1].Trim()
+        # wmic format: "DeviceObject = \\?\GLOBALROOT\..."
+        } elseif ($line -match 'DeviceObject\s*=\s*(.+)') {
+            $current["Path"] = $Matches[1].Trim()
+        } elseif ($line -match 'InstallDate\s*=\s*(.+)') {
+            $current["Created"] = $Matches[1].Trim()
+        } elseif ($line -match 'VolumeName\s*=\s*(.+)') {
+            $current["Volume"] = $Matches[1].Trim()
+        } elseif ($line -match '^ID\s*=\s*(.+)') {
             $current["ID"] = $Matches[1].Trim()
         } elseif ($line -eq "" -and $current.Count -gt 0) {
             $shadows += [PSCustomObject]$current
