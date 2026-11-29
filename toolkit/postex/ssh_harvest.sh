@@ -5,7 +5,7 @@ set -euo pipefail
 GREEN='\e[32m'; YELLOW='\e[33m'; RED='\e[31m'; RESET='\e[0m'
 
 SEARCH_PATHS=(/home /root /var/www /opt /tmp /etc/ssh)
-KEY_NAMES=(id_rsa id_dsa id_ecdsa id_ed25519 id_xmss *.pem *.key)
+KEY_NAMES=(id_rsa id_dsa id_ecdsa id_ed25519 id_xmss '*.pem' '*.key')
 
 usage() {
     cat >&2 <<EOF
@@ -76,7 +76,7 @@ while IFS= read -r auth_file; do
     [[ -r "$auth_file" ]] || continue
     count=$(grep -c "ssh-" "$auth_file" 2>/dev/null || echo 0)
     echo -e "${GREEN}[+] $auth_file ($count entries)${RESET}"
-    [[ "$QUIET" == false ]] && grep "ssh-" "$auth_file" | cut -c1-100 | sed 's/^/    /'
+    [[ "$QUIET" == false ]] && { grep "ssh-" "$auth_file" || true; } | cut -c1-100 | sed 's/^/    /'
 done < <(find "${SEARCH_PATHS[@]}" -name "authorized_keys" -type f 2>/dev/null)
 
 # known_hosts — reveals hosts this machine has connected to

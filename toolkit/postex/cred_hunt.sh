@@ -45,20 +45,18 @@ done
 
 [[ ${#CUSTOM_PATHS[@]} -gt 0 ]] && SEARCH_PATHS=("${CUSTOM_PATHS[@]}")
 
-build_find_cmd() {
-    local cmd=(find "${SEARCH_PATHS[@]}" -type f)
-    if [[ -n "$EXT_FILTER" ]]; then
-        IFS=',' read -ra exts <<< "$EXT_FILTER"
-        cmd+=(\()
-        local first=true
-        for ext in "${exts[@]}"; do
-            [[ "$first" == false ]] && cmd+=(-o)
-            cmd+=(-name "*.${ext}")
-            first=false
-        done
-        cmd+=(\))
-    fi
-    echo "${cmd[@]}"
+build_ext_args() {
+    # Returns extension filter args as a proper array — avoids eval and quoting issues
+    if [[ -z "$EXT_FILTER" ]]; then return; fi
+    IFS=',' read -ra exts <<< "$EXT_FILTER"
+    EXT_ARGS=(\()
+    local first=true
+    for ext in "${exts[@]}"; do
+        [[ "$first" == false ]] && EXT_ARGS+=(-o)
+        EXT_ARGS+=(-name "*.${ext}")
+        first=false
+    done
+    EXT_ARGS+=(\))
 }
 
 echo -e "${YELLOW}[*] Hunting credentials in: ${SEARCH_PATHS[*]}${RESET}"
@@ -77,20 +75,25 @@ done
 
 # Cloud and tool credentials
 echo -e "\n${YELLOW}[*] Cloud & tool credential files:${RESET}"
-CREDENTIAL_FILES=(
-    /home/*/.aws/credentials /root/.aws/credentials
-    /home/*/.azure/accessTokens.json
-    /home/*/.docker/config.json
-    /home/*/.git-credentials
-    /home/*/.netrc /root/.netrc
+# Patterns must be unquoted when iterated so the shell expands globs
+CREDENTIAL_PATTERNS=(
+    "/home/*/.aws/credentials"     "/root/.aws/credentials"
+    "/home/*/.azure/accessTokens.json"
+    "/home/*/.docker/config.json"
+    "/home/*/.git-credentials"
+    "/home/*/.netrc"               "/root/.netrc"
 )
-for cred_file in "${CREDENTIAL_FILES[@]}"; do
-    [[ -f "$cred_file" ]] && echo -e "${RED}[!] Found: $cred_file${RESET}"
+for pattern in "${CREDENTIAL_PATTERNS[@]}"; do
+    # Intentionally unquoted — glob expansion is the goal here
+    for cred_file in $pattern; do
+        [[ -f "$cred_file" ]] && echo -e "${RED}[!] Found: $cred_file${RESET}"
+    done
 done
 
 # Grep across text files
 echo -e "\n${YELLOW}[*] Grepping files for credential patterns:${RESET}"
-find_cmd=$(build_find_cmd)
+EXT_ARGS=()
+build_ext_args
 
 while IFS= read -r file; do
     [[ -r "$file" ]] || continue
@@ -101,6 +104,6 @@ while IFS= read -r file; do
         echo -e "${GREEN}[+] $file${RESET}"
         echo "$hits" | head -3 | sed 's/^/    /'
     fi
-done < <(eval "$find_cmd" 2>/dev/null)
+done < <(find "${SEARCH_PATHS[@]}" -type f "${EXT_ARGS[@]}" 2>/dev/null)
 
 echo -e "\n${YELLOW}[*] Done${RESET}"

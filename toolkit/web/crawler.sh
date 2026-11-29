@@ -49,8 +49,9 @@ VISITED=$(mktemp)
 trap 'rm -f "$QUEUE" "$VISITED"' EXIT
 
 # Queue format: "url<TAB>depth"
-printf '%s\t0\n' "$BASE_URL/" > "$QUEUE"
-echo "$BASE_URL/" > "$VISITED"
+# Seed without trailing slash — matches how normalize() strips it, so grep -qxF is consistent
+printf '%s\t0\n' "$BASE_URL" > "$QUEUE"
+echo "$BASE_URL" > "$VISITED"
 
 extract_links() {
     local html=$1

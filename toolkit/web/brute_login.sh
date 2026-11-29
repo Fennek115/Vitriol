@@ -110,20 +110,23 @@ try_user() {
             [[ "$STOP_ON_FIRST" == true ]] && return 0
         fi
 
-        [[ "$DELAY" -gt 0 ]] && sleep "$DELAY"
+        sleep "$DELAY"
     done < "$WORDLIST"
 
     printf "\r%-80s\r" ""
+    return 1  # no valid credential found for this user
 }
 
 FOUND=false
 
 if [[ -n "$USER" ]]; then
-    try_user "$USER" && FOUND=true
+    if try_user "$USER"; then FOUND=true; fi
 else
     while IFS= read -r u; do
-        try_user "$u" && FOUND=true
-        [[ "$STOP_ON_FIRST" == true && "$FOUND" == true ]] && break
+        if try_user "$u"; then
+            FOUND=true
+            [[ "$STOP_ON_FIRST" == true ]] && break
+        fi
     done < "$USER_FILE"
 fi
 

@@ -64,7 +64,7 @@ add_cron() {
         echo -e "${GREEN}[+] System cron written: $cron_file${RESET}"
         echo -e "${GREEN}    $INTERVAL root $COMMAND${RESET}"
     else
-        (crontab -l 2>/dev/null; echo "$INTERVAL $COMMAND") | crontab -
+        (crontab -l 2>/dev/null || true; echo "$INTERVAL $COMMAND") | crontab -
         echo -e "${GREEN}[+] User cron added for $(whoami)${RESET}"
         echo -e "${GREEN}    $INTERVAL $COMMAND${RESET}"
     fi
@@ -92,9 +92,9 @@ list_crons() {
 remove_cron() {
     [[ -z "$COMMAND" ]] && { echo -e "${RED}[-] -c <command> required${RESET}" >&2; usage; }
     local before after
-    before=$(crontab -l 2>/dev/null | wc -l)
-    crontab -l 2>/dev/null | grep -vF "$COMMAND" | crontab -
-    after=$(crontab -l 2>/dev/null | wc -l)
+    before=$(crontab -l 2>/dev/null | wc -l || true)
+    { crontab -l 2>/dev/null || true; } | { grep -vF "$COMMAND" || true; } | crontab -
+    after=$(crontab -l 2>/dev/null | wc -l || true)
     if [[ "$before" -gt "$after" ]]; then
         echo -e "${GREEN}[+] Removed cron entry matching: $COMMAND${RESET}"
     else

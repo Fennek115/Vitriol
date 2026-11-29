@@ -52,8 +52,8 @@ for pid_dir in /proc/[0-9]*; do
 
     owner=$(stat -c '%U' "$pid_dir" 2>/dev/null) || owner="unknown"
 
-    [[ -n "$FILTER_USER"    && "$owner"   != "$FILTER_USER"    ]] && continue
-    [[ -n "$FILTER_KEYWORD" ]] && echo "$cmdline" | grep -q "$FILTER_KEYWORD" || [[ -z "$FILTER_KEYWORD" ]] || continue
+    [[ -n "$FILTER_USER" && "$owner" != "$FILTER_USER" ]] && continue
+    if [[ -n "$FILTER_KEYWORD" ]] && ! echo "$cmdline" | grep -q "$FILTER_KEYWORD"; then continue; fi
 
     case $owner in
         root)    color=$RED ;;

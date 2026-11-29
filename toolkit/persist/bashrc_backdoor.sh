@@ -64,6 +64,7 @@ resolve_targets() {
 
 add_backdoor() {
     [[ -z "$PAYLOAD" ]] && { echo -e "${RED}[-] -p <payload> required${RESET}" >&2; usage; }
+    [[ "$PAYLOAD" == *$'\n'* ]] && { echo -e "${RED}[-] Multi-line payloads not supported — remove would leave residual lines${RESET}" >&2; exit 2; }
 
     while IFS= read -r config; do
         if grep -qF "$MARKER" "$config" 2>/dev/null; then

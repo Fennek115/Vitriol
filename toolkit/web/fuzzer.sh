@@ -72,7 +72,7 @@ while IFS= read -r path; do
     path=${path#/}
     printf "\r${YELLOW}[*] %d/%d  %-40s${RESET}" "$COUNT" "$TOTAL" "$path"
 
-    code=$(curl -s -o /dev/null -w "%{http_code}" --max-time "$TIMEOUT" "$BASE_URL/$path")
+    code=$(curl -s -o /dev/null -w "%{http_code}" --max-time "$TIMEOUT" "$BASE_URL/$path") || continue
 
     if [[ "$code" =~ $CODE_PATTERN ]]; then
         color=$(color_for_code "$code")
